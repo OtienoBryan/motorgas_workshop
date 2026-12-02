@@ -277,6 +277,7 @@ export class ChatService {
 
   // Utility method to get current Nairobi time
   getCurrentNairobiTime(): string {
-    return DateTime.now().setZone('Africa/Nairobi').toISO();
+    // toISO() is only null for an invalid DateTime, which "now" never is.
+    return DateTime.now().setZone('Africa/Nairobi').toISO() ?? new Date().toISOString();
   }
 }
