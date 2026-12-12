@@ -1,8 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 /**
- * Maps to the pre-existing `staff_leaves` table — approved/pending leave requests
- * tied directly to `staff.id`. Read-only from the admin app.
+ * Maps to the `staff_leaves` table — leave requests tied directly to `staff.id`.
+ * Approval is two-step (HR + management); see database/add-two-step-leave-approval.sql.
  */
 @Entity('staff_leaves')
 export class StaffLeave {
@@ -33,8 +33,23 @@ export class StaffLeave {
   @Column({ type: 'tinyint', width: 1, default: 0 })
   is_half_day: number;
 
+  /** Who made the final decision (second approver, or whoever rejected). */
   @Column({ type: 'int', nullable: true })
   approved_by: number | null;
+
+  /** Step 1 of 2: HR approval. */
+  @Column({ type: 'int', nullable: true })
+  hr_approved_by: number | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  hr_approved_at: Date | null;
+
+  /** Step 2 of 2: management approval (staff listed in LEAVE_APPROVER_IDS, default #30). */
+  @Column({ type: 'int', nullable: true })
+  mgmt_approved_by: number | null;
+
+  @Column({ type: 'datetime', nullable: true })
+  mgmt_approved_at: Date | null;
 
   @Column({ type: 'timestamp' })
   applied_at: Date;

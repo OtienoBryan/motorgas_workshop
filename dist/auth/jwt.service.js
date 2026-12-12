@@ -54,9 +54,9 @@ let JwtService = JwtService_1 = class JwtService {
         }
         return secret;
     }
-    generateToken(payload) {
+    generateToken(payload, opts = {}) {
         try {
-            return jwt.sign(payload, this.secretKey, { expiresIn: this.expiresIn, algorithm: 'HS256', jwtid: (0, crypto_1.randomUUID)() });
+            return jwt.sign(payload, this.secretKey, { expiresIn: opts.expiresIn ?? this.expiresIn, algorithm: 'HS256', jwtid: (0, crypto_1.randomUUID)() });
         }
         catch (error) {
             console.error('❌ [JwtService] Error generating token:', error);

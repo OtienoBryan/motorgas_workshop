@@ -11,6 +11,8 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const typeorm_1 = require("@nestjs/typeorm");
 const throttler_1 = require("@nestjs/throttler");
+const schedule_1 = require("@nestjs/schedule");
+const sales_report_mailer_module_1 = require("./sales-report-mailer/sales-report-mailer.module");
 const core_1 = require("@nestjs/core");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
@@ -49,6 +51,9 @@ const checklist_templates_module_1 = require("./checklist-templates/checklist-te
 const appointments_module_1 = require("./appointments/appointments.module");
 const shifts_module_1 = require("./shifts/shifts.module");
 const staff_leaves_module_1 = require("./staff-leaves/staff-leaves.module");
+const work_calendar_module_1 = require("./work-calendar/work-calendar.module");
+const hr_records_module_1 = require("./hr-records/hr-records.module");
+const portal_module_1 = require("./portal/portal.module");
 const sales_postings_module_1 = require("./sales-postings/sales-postings.module");
 const external_vehicles_module_1 = require("./external-vehicles/external-vehicles.module");
 const global_auth_guard_1 = require("./auth/global-auth.guard");
@@ -76,6 +81,8 @@ exports.AppModule = AppModule = __decorate([
                 useFactory: database_config_1.getDatabaseConfig,
                 inject: [config_1.ConfigService],
             }),
+            schedule_1.ScheduleModule.forRoot(),
+            sales_report_mailer_module_1.SalesReportMailerModule,
             auth_module_1.AuthModule,
             chat_module_1.ChatModule,
             notices_module_1.NoticesModule,
@@ -110,6 +117,9 @@ exports.AppModule = AppModule = __decorate([
             appointments_module_1.AppointmentsModule,
             shifts_module_1.ShiftsModule,
             staff_leaves_module_1.StaffLeavesModule,
+            work_calendar_module_1.WorkCalendarModule,
+            hr_records_module_1.HrRecordsModule,
+            portal_module_1.PortalModule,
             sales_postings_module_1.SalesPostingsModule,
             external_vehicles_module_1.ExternalVehiclesModule,
         ],

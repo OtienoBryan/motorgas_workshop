@@ -16,6 +16,7 @@ exports.ShiftsController = void 0;
 const common_1 = require("@nestjs/common");
 const shifts_service_1 = require("./shifts.service");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const manual_attendance_dto_1 = require("./dto/manual-attendance.dto");
 let ShiftsController = class ShiftsController {
     shiftsService;
     constructor(shiftsService) {
@@ -28,6 +29,12 @@ let ShiftsController = class ShiftsController {
             endDate,
         });
     }
+    manualCheckIn(dto, req) {
+        return this.shiftsService.manualCheckIn(dto, req.user);
+    }
+    manualCheckOut(id, dto) {
+        return this.shiftsService.manualCheckOut(id, dto);
+    }
 };
 exports.ShiftsController = ShiftsController;
 __decorate([
@@ -39,6 +46,22 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], ShiftsController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Post)('manual'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [manual_attendance_dto_1.ManualCheckInDto, Object]),
+    __metadata("design:returntype", Promise)
+], ShiftsController.prototype, "manualCheckIn", null);
+__decorate([
+    (0, common_1.Patch)(':id/checkout'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, manual_attendance_dto_1.ManualCheckOutDto]),
+    __metadata("design:returntype", Promise)
+], ShiftsController.prototype, "manualCheckOut", null);
 exports.ShiftsController = ShiftsController = __decorate([
     (0, common_1.Controller)('shifts'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

@@ -12,12 +12,14 @@ const typeorm_1 = require("@nestjs/typeorm");
 const shifts_service_1 = require("./shifts.service");
 const shifts_controller_1 = require("./shifts.controller");
 const shift_entity_1 = require("../entities/shift.entity");
+const staff_entity_1 = require("../entities/staff.entity");
+const station_entity_1 = require("../entities/station.entity");
 let ShiftsModule = class ShiftsModule {
 };
 exports.ShiftsModule = ShiftsModule;
 exports.ShiftsModule = ShiftsModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([shift_entity_1.Shift])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([shift_entity_1.Shift, staff_entity_1.Staff, station_entity_1.Station])],
         controllers: [shifts_controller_1.ShiftsController],
         providers: [shifts_service_1.ShiftsService],
         exports: [shifts_service_1.ShiftsService],

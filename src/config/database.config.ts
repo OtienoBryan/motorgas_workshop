@@ -45,6 +45,10 @@ import { ChecklistTemplate } from '../entities/checklist-template.entity';
 import { Appointment } from '../entities/appointment.entity';
 import { Shift } from '../entities/shift.entity';
 import { StaffLeave } from '../entities/staff-leave.entity';
+import { LeaveType } from '../entities/leave-type.entity';
+import { HrSetting, PublicHoliday, StaffRestDay } from '../entities/work-calendar.entity';
+import { EmployeeDocument } from '../entities/employee-document.entity';
+import { StaffContract } from '../entities/staff-contract.entity';
 import { SalesPosting } from '../entities/sales-posting.entity';
 import { StationLpgLedger } from '../entities/station-lpg-ledger.entity';
 import { StationTank } from '../entities/station-tank.entity';
@@ -59,7 +63,7 @@ export const getDatabaseConfig = (configService: ConfigService): TypeOrmModuleOp
   username: configService.get<string>('DB_USERNAME'),
   password: configService.get<string>('DB_PASSWORD'),
   database: configService.get<string>('DB_DATABASE'),
-      entities: [Staff, Department, ChatRoom, ChatMessage, Notice, Country, SalesRep, Region, Route, LoginHistory, Station, FuelPrice, Client, Product, Category, Aircraft, Destination, FlightSeries, SeatReservation, Passenger, Booking, BookingPassenger, ClientLedger, SalesOrder, SalesOrderItem, Supplier, PurchaseOrder, PurchaseOrderItem, Task, Crew, KeyAccount, KeyAccountLedger, Vehicle, Inventory, InventoryLedger, Sale, Conversion, ConversionClient, ConversionVehicle, Part, PartInventory, PartCategory, Vendor, VendorLedger, PartPurchaseOrder, PartPurchaseOrderItem, Store, Service, JobCard, JobCardItem, JobCardPayment, VehicleInspection, ChecklistTemplate, Appointment, Shift, StaffLeave, SalesPosting, StationLpgLedger, StationTank, StationExpense, ExternalVehicle, ExternalVehicleOwner],
+      entities: [Staff, Department, ChatRoom, ChatMessage, Notice, Country, SalesRep, Region, Route, LoginHistory, Station, FuelPrice, Client, Product, Category, Aircraft, Destination, FlightSeries, SeatReservation, Passenger, Booking, BookingPassenger, ClientLedger, SalesOrder, SalesOrderItem, Supplier, PurchaseOrder, PurchaseOrderItem, Task, Crew, KeyAccount, KeyAccountLedger, Vehicle, Inventory, InventoryLedger, Sale, Conversion, ConversionClient, ConversionVehicle, Part, PartInventory, PartCategory, Vendor, VendorLedger, PartPurchaseOrder, PartPurchaseOrderItem, Store, Service, JobCard, JobCardItem, JobCardPayment, VehicleInspection, ChecklistTemplate, Appointment, Shift, StaffLeave, LeaveType, PublicHoliday, StaffRestDay, HrSetting, EmployeeDocument, StaffContract, SalesPosting, StationLpgLedger, StationTank, StationExpense, ExternalVehicle, ExternalVehicleOwner],
   // Encrypt the DB connection when DB_SSL=true (managed/remote MySQL)
   ssl: configService.get<string>('DB_SSL') === 'true'
     ? { rejectUnauthorized: configService.get<string>('DB_SSL_REJECT_UNAUTHORIZED') !== 'false' }

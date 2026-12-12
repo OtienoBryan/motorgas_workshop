@@ -9,6 +9,10 @@ export declare class StaffLeave {
     status: 'pending' | 'approved' | 'rejected' | 'cancelled';
     is_half_day: number;
     approved_by: number | null;
+    hr_approved_by: number | null;
+    hr_approved_at: Date | null;
+    mgmt_approved_by: number | null;
+    mgmt_approved_at: Date | null;
     applied_at: Date;
     updated_at: Date;
 }

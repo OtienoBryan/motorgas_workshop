@@ -42,6 +42,9 @@ import { ChecklistTemplatesModule } from './checklist-templates/checklist-templa
 import { AppointmentsModule } from './appointments/appointments.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { StaffLeavesModule } from './staff-leaves/staff-leaves.module';
+import { WorkCalendarModule } from './work-calendar/work-calendar.module';
+import { HrRecordsModule } from './hr-records/hr-records.module';
+import { PortalModule } from './portal/portal.module';
 import { SalesPostingsModule } from './sales-postings/sales-postings.module';
 import { ExternalVehiclesModule } from './external-vehicles/external-vehicles.module';
 import { GlobalAuthGuard } from './auth/global-auth.guard';
@@ -102,6 +105,9 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
     AppointmentsModule,
     ShiftsModule,
     StaffLeavesModule,
+    WorkCalendarModule,
+    HrRecordsModule,
+    PortalModule,
     SalesPostingsModule,
     ExternalVehiclesModule,
   ],

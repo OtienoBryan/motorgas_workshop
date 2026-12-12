@@ -2,7 +2,8 @@ import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 /**
  * Maps to the pre-existing `shifts` table (populated by the station attendant
- * mobile app) — station check-in/checkout attendance with geo-location and pump
+ * mobile app) — station check-in/checkout attendance with geo-location and pump (the admin app can also post
+ * manual check-ins/check-outs — see ShiftsService.manualCheckIn)
  * assignment. Read-only from the admin app; column names/types mirror the live
  * schema exactly (createdAt/updatedAt/approvedAt are varchar, not real timestamps,
  * so they're kept as plain strings rather than TypeORM date columns).

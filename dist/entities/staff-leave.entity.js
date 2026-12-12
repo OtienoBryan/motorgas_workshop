@@ -22,6 +22,10 @@ let StaffLeave = class StaffLeave {
     status;
     is_half_day;
     approved_by;
+    hr_approved_by;
+    hr_approved_at;
+    mgmt_approved_by;
+    mgmt_approved_at;
     applied_at;
     updated_at;
 };
@@ -66,6 +70,22 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'int', nullable: true }),
     __metadata("design:type", Object)
 ], StaffLeave.prototype, "approved_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], StaffLeave.prototype, "hr_approved_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
+    __metadata("design:type", Object)
+], StaffLeave.prototype, "hr_approved_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], StaffLeave.prototype, "mgmt_approved_by", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
+    __metadata("design:type", Object)
+], StaffLeave.prototype, "mgmt_approved_at", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'timestamp' }),
     __metadata("design:type", Date)

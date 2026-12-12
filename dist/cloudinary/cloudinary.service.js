@@ -77,6 +77,33 @@ let CloudinaryService = class CloudinaryService {
             throw new Error(`Failed to upload base64 image to Cloudinary: ${error.message}`);
         }
     }
+    async uploadAttendancePhoto(file, folder) {
+        const result = await new Promise((resolve, reject) => {
+            cloudinary_1.v2.uploader
+                .upload_stream({ resource_type: 'image', folder }, (error, res) => (error || !res ? reject(error ?? new Error('Empty upload response')) : resolve(res)))
+                .end(file.buffer);
+        });
+        return { url: result.secure_url, public_id: result.public_id };
+    }
+    async uploadPrivateFile(file, folder) {
+        const result = await new Promise((resolve, reject) => {
+            cloudinary_1.v2.uploader
+                .upload_stream({ resource_type: 'raw', type: 'authenticated', folder }, (error, res) => error || !res ? reject(error ?? new Error('Empty upload response')) : resolve(res))
+                .end(file.buffer);
+        });
+        return { public_id: result.public_id };
+    }
+    async deletePrivateFile(publicId) {
+        await cloudinary_1.v2.uploader.destroy(publicId, { resource_type: 'raw', type: 'authenticated', invalidate: true });
+    }
+    privateDownloadUrl(publicId, opts = {}) {
+        return cloudinary_1.v2.utils.private_download_url(publicId, '', {
+            resource_type: 'raw',
+            type: 'authenticated',
+            expires_at: Math.floor(Date.now() / 1000) + (opts.ttlSeconds ?? 300),
+            attachment: opts.attachment ?? false,
+        });
+    }
 };
 exports.CloudinaryService = CloudinaryService;
 exports.CloudinaryService = CloudinaryService = __decorate([

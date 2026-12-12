@@ -1,4 +1,4 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from './jwt.service';
@@ -39,6 +39,14 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Token has been revoked');
     }
 
+    // Staff check-in app tokens (scope 'portal') may only call the check-in endpoints, never the admin API.
+    if (payload.scope === 'portal') {
+      const path = String(request.originalUrl ?? request.url ?? '').split('?')[0];
+      if (!path.startsWith('/api/portal/')) {
+        throw new ForbiddenException('This login can only be used for check-in and check-out');
+      }
+    }
+
     // Deactivated accounts lose access immediately (checked at most every 30s per user)
     if (!(await this.isStaffActive(payload.sub))) {
       throw new UnauthorizedException('Account is no longer active');
@@ -51,6 +59,7 @@ export class JwtAuthGuard implements CanActivate {
       name: payload.name,
       jti: payload.jti,
       exp: payload.exp,
+      scope: payload.scope,
     };
 
     return true;

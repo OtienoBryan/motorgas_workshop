@@ -46,6 +46,12 @@ let JwtAuthGuard = class JwtAuthGuard {
         if (this.denylist.isRevoked(payload.jti)) {
             throw new common_1.UnauthorizedException('Token has been revoked');
         }
+        if (payload.scope === 'portal') {
+            const path = String(request.originalUrl ?? request.url ?? '').split('?')[0];
+            if (!path.startsWith('/api/portal/')) {
+                throw new common_1.ForbiddenException('This login can only be used for check-in and check-out');
+            }
+        }
         if (!(await this.isStaffActive(payload.sub))) {
             throw new common_1.UnauthorizedException('Account is no longer active');
         }
@@ -56,6 +62,7 @@ let JwtAuthGuard = class JwtAuthGuard {
             name: payload.name,
             jti: payload.jti,
             exp: payload.exp,
+            scope: payload.scope,
         };
         return true;
     }

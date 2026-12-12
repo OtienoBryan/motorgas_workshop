@@ -214,7 +214,7 @@ let ChatService = class ChatService {
         }
     }
     getCurrentNairobiTime() {
-        return luxon_1.DateTime.now().setZone('Africa/Nairobi').toISO();
+        return luxon_1.DateTime.now().setZone('Africa/Nairobi').toISO() ?? new Date().toISOString();
     }
 };
 exports.ChatService = ChatService;

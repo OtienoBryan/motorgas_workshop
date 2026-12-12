@@ -50,11 +50,15 @@ async function bootstrap() {
       const allowedOrigins = [
         'http://localhost:3000',
         'http://localhost:3002',
+        'http://localhost:3003', // staff check-in app (checkin/)
+        'http://127.0.0.1:3003',
         'http://localhost:5173',
         'http://127.0.0.1:5173',
         'http://localhost:8080',
         'https://motorgas-workshop-admin.vercel.app',
         /\.vercel\.app$/,
+        // Extra origins, e.g. a custom domain for the check-in app: CORS_EXTRA_ORIGINS=https://a.com,https://b.com
+        ...(process.env.CORS_EXTRA_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
       ];
       
       // Allow requests with no origin (mobile apps, Postman, etc.)
