@@ -28,7 +28,7 @@ let PortalController = class PortalController {
         this.denylist = denylist;
     }
     login(dto) {
-        return this.service.login(dto.employee_no, dto.password);
+        return this.service.login(dto.email, dto.password);
     }
     logout(req) {
         if (req.user?.jti)
@@ -52,6 +52,12 @@ let PortalController = class PortalController {
     }
     leaveAttachment(id, req) {
         return this.service.myLeaveAttachment(req.user, id);
+    }
+    notices(req) {
+        return this.service.noticeBoard(req.user);
+    }
+    readAllNotices(req) {
+        return this.service.readAllNotices(req.user);
     }
     profile(req) {
         return this.service.profile(req.user);
@@ -133,6 +139,21 @@ __decorate([
     __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], PortalController.prototype, "leaveAttachment", null);
+__decorate([
+    (0, common_1.Get)('notices'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], PortalController.prototype, "notices", null);
+__decorate([
+    (0, common_1.Post)('notices/read-all'),
+    (0, common_1.HttpCode)(200),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], PortalController.prototype, "readAllNotices", null);
 __decorate([
     (0, common_1.Get)('profile'),
     __param(0, (0, common_1.Request)()),

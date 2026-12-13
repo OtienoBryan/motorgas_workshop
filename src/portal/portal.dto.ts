@@ -1,9 +1,9 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsLatitude, IsLongitude, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
+import { IsEmail, IsInt, IsLatitude, IsLongitude, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 import { PASSWORD_POLICY } from '../staff/dto/staff.dto';
 
 export class PortalLoginDto {
-  @IsString() @IsNotEmpty({ message: 'Employee ID is required' }) @MaxLength(50) employee_no: string;
+  @IsString() @IsNotEmpty({ message: 'Email address is required' }) @MaxLength(255) @IsEmail({}, { message: 'Enter a valid email address' }) email: string;
   @IsString() @IsNotEmpty({ message: 'Password is required' }) @MaxLength(128) password: string;
 }
 

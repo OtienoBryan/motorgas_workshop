@@ -10,6 +10,7 @@ import { JwtService } from '../auth/jwt.service';
 import { LoginLockoutService } from '../auth/login-lockout.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { PRIVATE_ATTACHMENT_PREFIX, StaffLeavesService } from '../staff-leaves/staff-leaves.service';
+import { StaffNoticesService } from '../staff-notices/staff-notices.service';
 
 const STATUS_CHECKED_IN = 2;
 const STATUS_CHECKED_OUT = 3;
@@ -48,7 +49,22 @@ export class PortalService {
     private lockout: LoginLockoutService,
     private cloudinary: CloudinaryService,
     private staffLeaves: StaffLeavesService,
+    private notices: StaffNoticesService,
   ) {}
+
+  /* ── notice board ── */
+
+  async noticeBoard(user: PortalUser) {
+    this.assertPortal(user);
+    const staff = await this.activeStaff(user.sub);
+    return this.notices.forStaff(staff.id, staff.station_id ?? null);
+  }
+
+  async readAllNotices(user: PortalUser) {
+    this.assertPortal(user);
+    const staff = await this.activeStaff(user.sub);
+    return this.notices.markAllRead(staff.id, staff.station_id ?? null);
+  }
 
   /* ── leave requests ── */
 
@@ -138,30 +154,37 @@ export class PortalService {
     });
   }
 
-  /* ── login with employee ID + password ── */
+  /* ── login with business email + password ── */
 
-  async login(employeeNo: string, password: string) {
-    const empl = employeeNo.trim();
-    const lockKey = `portal:${empl.toLowerCase()}`;
+  /** Active staff whose business_email matches (case and surrounding spaces ignored). */
+  private findByBusinessEmail(email: string) {
+    return this.staffRepo
+      .createQueryBuilder('s')
+      .select(['s.id', 's.name', 's.role', 's.password', 's.empl_no'])
+      .where('LOWER(TRIM(s.business_email)) = :email', { email: email.trim().toLowerCase() })
+      .andWhere('s.is_active = 1')
+      .getMany();
+  }
+
+  async login(email: string, password: string) {
+    const key = email.trim().toLowerCase();
+    const lockKey = `portal:${key}`;
     if (this.lockout.isLocked(lockKey)) {
       throw new UnauthorizedException('Too many failed attempts. Try again in 15 minutes.');
     }
 
-    const candidates = await this.staffRepo.find({
-      where: { empl_no: empl, is_active: 1 },
-      select: { id: true, name: true, role: true, password: true, empl_no: true },
-    });
-    // An employee ID can (wrongly) be shared; the password decides which account it is.
+    const candidates = await this.findByBusinessEmail(key);
+    // An email should belong to one person; if it's ever shared, the password decides which account it is.
     const matches: Staff[] = [];
     for (const s of candidates) {
       if (s.password && (await bcrypt.compare(password, s.password).catch(() => false))) matches.push(s);
     }
     if (matches.length === 0) {
       this.lockout.recordFailure(lockKey);
-      throw new UnauthorizedException('Wrong employee ID or password');
+      throw new UnauthorizedException('Wrong email or password');
     }
     if (matches.length > 1) {
-      throw new UnauthorizedException('This employee ID belongs to more than one account. Please ask HR to fix it.');
+      throw new UnauthorizedException('This email belongs to more than one account. Please ask HR to fix it.');
     }
     this.lockout.recordSuccess(lockKey);
     const staff = matches[0];
@@ -193,13 +216,11 @@ export class PortalService {
     this.lockout.recordSuccess(lockKey);
     if (current === next) throw new BadRequestException('The new password must be different from the current one');
 
-    // Some employee IDs are (wrongly) shared; sign-in tells them apart by password, so it must stay unique among them.
-    if (me.empl_no?.trim()) {
-      const others = await this.staffRepo.find({
-        where: { empl_no: me.empl_no, is_active: 1 },
-        select: { id: true, password: true },
-      });
-      for (const o of others) {
+    // Sign-in tells accounts that share an email apart by password, so keep it unique among them.
+    const [emailRow] = await this.staffRepo.query('SELECT business_email FROM staff WHERE id = ?', [me.id]);
+    const myEmail = String(emailRow?.business_email ?? '').trim();
+    if (myEmail) {
+      for (const o of await this.findByBusinessEmail(myEmail)) {
         if (o.id !== me.id && o.password && (await bcrypt.compare(next, o.password).catch(() => false))) {
           throw new BadRequestException('Please choose a different password');
         }
@@ -252,11 +273,12 @@ export class PortalService {
     const staff = await this.activeStaff(user.sub);
     const now = nowWall();
     const today = now.slice(0, 10);
-    const [station, open, todays, recent] = await Promise.all([
+    const [station, open, todays, recent, unreadNotices] = await Promise.all([
       staff.station_id ? this.stationRepo.findOne({ where: { id: staff.station_id } }) : Promise.resolve(null),
       this.openShift(staff.id, now),
       this.shiftQuery(staff.id).andWhere('DATE(s.checkInTime) = :d', { d: today }).orderBy('s.checkInTime', 'DESC').getRawOne<ShiftSummary>(),
       this.shiftQuery(staff.id).andWhere('s.checkInTime IS NOT NULL').orderBy('s.checkInTime', 'DESC').limit(7).getRawMany<ShiftSummary>(),
+      this.notices.unreadCount(staff.id, staff.station_id ?? null),
     ]);
     return {
       staff: { id: staff.id, name: staff.name?.trim(), employee_no: staff.empl_no, station: station?.name ?? null },
@@ -265,6 +287,7 @@ export class PortalService {
       // Already checked in AND out today → no new check-in until tomorrow.
       done_today: !open && !!todays?.check_out,
       recent,
+      unread_notices: unreadNotices,
     };
   }
 

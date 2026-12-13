@@ -53,6 +53,7 @@ const shifts_module_1 = require("./shifts/shifts.module");
 const staff_leaves_module_1 = require("./staff-leaves/staff-leaves.module");
 const work_calendar_module_1 = require("./work-calendar/work-calendar.module");
 const hr_records_module_1 = require("./hr-records/hr-records.module");
+const staff_notices_module_1 = require("./staff-notices/staff-notices.module");
 const portal_module_1 = require("./portal/portal.module");
 const sales_postings_module_1 = require("./sales-postings/sales-postings.module");
 const external_vehicles_module_1 = require("./external-vehicles/external-vehicles.module");
@@ -119,6 +120,7 @@ exports.AppModule = AppModule = __decorate([
             staff_leaves_module_1.StaffLeavesModule,
             work_calendar_module_1.WorkCalendarModule,
             hr_records_module_1.HrRecordsModule,
+            staff_notices_module_1.StaffNoticesModule,
             portal_module_1.PortalModule,
             sales_postings_module_1.SalesPostingsModule,
             external_vehicles_module_1.ExternalVehiclesModule,

@@ -15,6 +15,7 @@ const shift_entity_1 = require("../entities/shift.entity");
 const auth_module_1 = require("../auth/auth.module");
 const cloudinary_module_1 = require("../cloudinary/cloudinary.module");
 const staff_leaves_module_1 = require("../staff-leaves/staff-leaves.module");
+const staff_notices_module_1 = require("../staff-notices/staff-notices.module");
 const portal_controller_1 = require("./portal.controller");
 const portal_service_1 = require("./portal.service");
 let PortalModule = class PortalModule {
@@ -22,7 +23,7 @@ let PortalModule = class PortalModule {
 exports.PortalModule = PortalModule;
 exports.PortalModule = PortalModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([staff_entity_1.Staff, station_entity_1.Station, shift_entity_1.Shift]), auth_module_1.AuthModule, cloudinary_module_1.CloudinaryModule, staff_leaves_module_1.StaffLeavesModule],
+        imports: [typeorm_1.TypeOrmModule.forFeature([staff_entity_1.Staff, station_entity_1.Station, shift_entity_1.Shift]), auth_module_1.AuthModule, cloudinary_module_1.CloudinaryModule, staff_leaves_module_1.StaffLeavesModule, staff_notices_module_1.StaffNoticesModule],
         controllers: [portal_controller_1.PortalController],
         providers: [portal_service_1.PortalService],
     })

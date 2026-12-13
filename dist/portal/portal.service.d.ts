@@ -6,6 +6,7 @@ import { JwtService } from '../auth/jwt.service';
 import { LoginLockoutService } from '../auth/login-lockout.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { StaffLeavesService } from '../staff-leaves/staff-leaves.service';
+import { StaffNoticesService } from '../staff-notices/staff-notices.service';
 export declare const MAX_PHOTO_BYTES: number;
 export declare const MAX_ATTACHMENT_BYTES: number;
 export interface PortalUser {
@@ -26,8 +27,19 @@ export declare class PortalService {
     private lockout;
     private cloudinary;
     private staffLeaves;
+    private notices;
     private readonly log;
-    constructor(staffRepo: Repository<Staff>, stationRepo: Repository<Station>, shiftRepo: Repository<Shift>, jwt: JwtService, lockout: LoginLockoutService, cloudinary: CloudinaryService, staffLeaves: StaffLeavesService);
+    constructor(staffRepo: Repository<Staff>, stationRepo: Repository<Station>, shiftRepo: Repository<Shift>, jwt: JwtService, lockout: LoginLockoutService, cloudinary: CloudinaryService, staffLeaves: StaffLeavesService, notices: StaffNoticesService);
+    noticeBoard(user: PortalUser): Promise<{
+        unread: number;
+        notices: {
+            for_station: boolean;
+            is_read: boolean;
+        }[];
+    }>;
+    readAllNotices(user: PortalUser): Promise<{
+        unread: number;
+    }>;
     requestLeave(user: PortalUser, dto: {
         leave_type_id: number;
         start_date: string;
@@ -44,7 +56,8 @@ export declare class PortalService {
     private attachPhotoLater;
     private checkoutPhotoColumn?;
     private hasCheckoutPhotoColumn;
-    login(employeeNo: string, password: string): Promise<{
+    private findByBusinessEmail;
+    login(email: string, password: string): Promise<{
         token: string;
         staff: {
             id: number;
@@ -70,6 +83,7 @@ export declare class PortalService {
         open_shift: ShiftSummary | null;
         done_today: boolean;
         recent: ShiftSummary[];
+        unread_notices: number;
     }>;
     attendance(user: PortalUser, month?: string): Promise<{
         month: string;

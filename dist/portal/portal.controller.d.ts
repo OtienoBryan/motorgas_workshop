@@ -30,6 +30,7 @@ export declare class PortalController {
         open_shift: import("./portal.service").ShiftSummary | null;
         done_today: boolean;
         recent: import("./portal.service").ShiftSummary[];
+        unread_notices: number;
     }>;
     attendance(req: any, month?: string): Promise<{
         month: string;
@@ -66,6 +67,16 @@ export declare class PortalController {
     }>;
     leaveAttachment(id: number, req: any): Promise<{
         url: string;
+    }>;
+    notices(req: any): Promise<{
+        unread: number;
+        notices: {
+            for_station: boolean;
+            is_read: boolean;
+        }[];
+    }>;
+    readAllNotices(req: any): Promise<{
+        unread: number;
     }>;
     profile(req: any): Promise<{
         name: string;

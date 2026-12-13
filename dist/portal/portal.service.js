@@ -59,6 +59,7 @@ const jwt_service_1 = require("../auth/jwt.service");
 const login_lockout_service_1 = require("../auth/login-lockout.service");
 const cloudinary_service_1 = require("../cloudinary/cloudinary.service");
 const staff_leaves_service_1 = require("../staff-leaves/staff-leaves.service");
+const staff_notices_service_1 = require("../staff-notices/staff-notices.service");
 const STATUS_CHECKED_IN = 2;
 const STATUS_CHECKED_OUT = 3;
 const TZ = 'Africa/Nairobi';
@@ -76,8 +77,9 @@ let PortalService = PortalService_1 = class PortalService {
     lockout;
     cloudinary;
     staffLeaves;
+    notices;
     log = new common_1.Logger(PortalService_1.name);
-    constructor(staffRepo, stationRepo, shiftRepo, jwt, lockout, cloudinary, staffLeaves) {
+    constructor(staffRepo, stationRepo, shiftRepo, jwt, lockout, cloudinary, staffLeaves, notices) {
         this.staffRepo = staffRepo;
         this.stationRepo = stationRepo;
         this.shiftRepo = shiftRepo;
@@ -85,6 +87,17 @@ let PortalService = PortalService_1 = class PortalService {
         this.lockout = lockout;
         this.cloudinary = cloudinary;
         this.staffLeaves = staffLeaves;
+        this.notices = notices;
+    }
+    async noticeBoard(user) {
+        this.assertPortal(user);
+        const staff = await this.activeStaff(user.sub);
+        return this.notices.forStaff(staff.id, staff.station_id ?? null);
+    }
+    async readAllNotices(user) {
+        this.assertPortal(user);
+        const staff = await this.activeStaff(user.sub);
+        return this.notices.markAllRead(staff.id, staff.station_id ?? null);
     }
     async requestLeave(user, dto, file) {
         this.assertPortal(user);
@@ -160,16 +173,21 @@ let PortalService = PortalService_1 = class PortalService {
             return ok;
         });
     }
-    async login(employeeNo, password) {
-        const empl = employeeNo.trim();
-        const lockKey = `portal:${empl.toLowerCase()}`;
+    findByBusinessEmail(email) {
+        return this.staffRepo
+            .createQueryBuilder('s')
+            .select(['s.id', 's.name', 's.role', 's.password', 's.empl_no'])
+            .where('LOWER(TRIM(s.business_email)) = :email', { email: email.trim().toLowerCase() })
+            .andWhere('s.is_active = 1')
+            .getMany();
+    }
+    async login(email, password) {
+        const key = email.trim().toLowerCase();
+        const lockKey = `portal:${key}`;
         if (this.lockout.isLocked(lockKey)) {
             throw new common_1.UnauthorizedException('Too many failed attempts. Try again in 15 minutes.');
         }
-        const candidates = await this.staffRepo.find({
-            where: { empl_no: empl, is_active: 1 },
-            select: { id: true, name: true, role: true, password: true, empl_no: true },
-        });
+        const candidates = await this.findByBusinessEmail(key);
         const matches = [];
         for (const s of candidates) {
             if (s.password && (await bcrypt.compare(password, s.password).catch(() => false)))
@@ -177,10 +195,10 @@ let PortalService = PortalService_1 = class PortalService {
         }
         if (matches.length === 0) {
             this.lockout.recordFailure(lockKey);
-            throw new common_1.UnauthorizedException('Wrong employee ID or password');
+            throw new common_1.UnauthorizedException('Wrong email or password');
         }
         if (matches.length > 1) {
-            throw new common_1.UnauthorizedException('This employee ID belongs to more than one account. Please ask HR to fix it.');
+            throw new common_1.UnauthorizedException('This email belongs to more than one account. Please ask HR to fix it.');
         }
         this.lockout.recordSuccess(lockKey);
         const staff = matches[0];
@@ -206,12 +224,10 @@ let PortalService = PortalService_1 = class PortalService {
         this.lockout.recordSuccess(lockKey);
         if (current === next)
             throw new common_1.BadRequestException('The new password must be different from the current one');
-        if (me.empl_no?.trim()) {
-            const others = await this.staffRepo.find({
-                where: { empl_no: me.empl_no, is_active: 1 },
-                select: { id: true, password: true },
-            });
-            for (const o of others) {
+        const [emailRow] = await this.staffRepo.query('SELECT business_email FROM staff WHERE id = ?', [me.id]);
+        const myEmail = String(emailRow?.business_email ?? '').trim();
+        if (myEmail) {
+            for (const o of await this.findByBusinessEmail(myEmail)) {
                 if (o.id !== me.id && o.password && (await bcrypt.compare(next, o.password).catch(() => false))) {
                     throw new common_1.BadRequestException('Please choose a different password');
                 }
@@ -256,11 +272,12 @@ let PortalService = PortalService_1 = class PortalService {
         const staff = await this.activeStaff(user.sub);
         const now = nowWall();
         const today = now.slice(0, 10);
-        const [station, open, todays, recent] = await Promise.all([
+        const [station, open, todays, recent, unreadNotices] = await Promise.all([
             staff.station_id ? this.stationRepo.findOne({ where: { id: staff.station_id } }) : Promise.resolve(null),
             this.openShift(staff.id, now),
             this.shiftQuery(staff.id).andWhere('DATE(s.checkInTime) = :d', { d: today }).orderBy('s.checkInTime', 'DESC').getRawOne(),
             this.shiftQuery(staff.id).andWhere('s.checkInTime IS NOT NULL').orderBy('s.checkInTime', 'DESC').limit(7).getRawMany(),
+            this.notices.unreadCount(staff.id, staff.station_id ?? null),
         ]);
         return {
             staff: { id: staff.id, name: staff.name?.trim(), employee_no: staff.empl_no, station: station?.name ?? null },
@@ -268,6 +285,7 @@ let PortalService = PortalService_1 = class PortalService {
             open_shift: open ?? null,
             done_today: !open && !!todays?.check_out,
             recent,
+            unread_notices: unreadNotices,
         };
     }
     async attendance(user, month) {
@@ -444,6 +462,7 @@ exports.PortalService = PortalService = PortalService_1 = __decorate([
         jwt_service_1.JwtService,
         login_lockout_service_1.LoginLockoutService,
         cloudinary_service_1.CloudinaryService,
-        staff_leaves_service_1.StaffLeavesService])
+        staff_leaves_service_1.StaffLeavesService,
+        staff_notices_service_1.StaffNoticesService])
 ], PortalService);
 //# sourceMappingURL=portal.service.js.map

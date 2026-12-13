@@ -19,7 +19,7 @@ export class PortalController {
   @HttpCode(200)
   @Post('login')
   login(@Body() dto: PortalLoginDto) {
-    return this.service.login(dto.employee_no, dto.password);
+    return this.service.login(dto.email, dto.password);
   }
 
   /** Revokes this token so it can't be reused (e.g. on a shared station phone). */
@@ -64,6 +64,17 @@ export class PortalController {
   @Get('leaves/:id/attachment')
   leaveAttachment(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.service.myLeaveAttachment(req.user, id);
+  }
+
+  @Get('notices')
+  notices(@Request() req) {
+    return this.service.noticeBoard(req.user);
+  }
+
+  @Post('notices/read-all')
+  @HttpCode(200)
+  readAllNotices(@Request() req) {
+    return this.service.readAllNotices(req.user);
   }
 
   @Get('profile')

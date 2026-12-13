@@ -14,16 +14,17 @@ const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const staff_dto_1 = require("../staff/dto/staff.dto");
 class PortalLoginDto {
-    employee_no;
+    email;
     password;
 }
 exports.PortalLoginDto = PortalLoginDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)({ message: 'Employee ID is required' }),
-    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.IsNotEmpty)({ message: 'Email address is required' }),
+    (0, class_validator_1.MaxLength)(255),
+    (0, class_validator_1.IsEmail)({}, { message: 'Enter a valid email address' }),
     __metadata("design:type", String)
-], PortalLoginDto.prototype, "employee_no", void 0);
+], PortalLoginDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)({ message: 'Password is required' }),

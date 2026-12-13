@@ -1,5 +1,5 @@
 export declare class PortalLoginDto {
-    employee_no: string;
+    email: string;
     password: string;
 }
 export declare class PortalChangePasswordDto {
